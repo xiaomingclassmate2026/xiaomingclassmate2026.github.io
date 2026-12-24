@@ -10,7 +10,46 @@
   <rights>All rights reserved 2026, 小明同学</rights>
   <subtitle>Linux、Docker、VPS 与 AI 实践笔记</subtitle>
   <title>小明同学</title>
-  <updated>2026-12-03T10:36:07.580Z</updated>
+  <updated>2026-12-24T12:48:58.686Z</updated>
+  <entry>
+    <author>
+      <name>小明同学</name>
+    </author>
+    <category term="效率工具" scheme="https://xiaomingclassmate.com/categories/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/"/>
+    <category term="开发效率" scheme="https://xiaomingclassmate.com/tags/%E5%BC%80%E5%8F%91%E6%95%88%E7%8E%87/"/>
+    <category term="AI编程" scheme="https://xiaomingclassmate.com/tags/AI%E7%BC%96%E7%A8%8B/"/>
+    <category term="AI" scheme="https://xiaomingclassmate.com/tags/AI/"/>
+    <category term="AI-Agent" scheme="https://xiaomingclassmate.com/tags/AI-Agent/"/>
+    <content>
+      <![CDATA[<p>2026 年 10 月，Grok Bot 工程负责人 Lauren Tan（网名 poteto，中文圈叫她“土豆姐”）借助编码 Agent 交付了约 3000 个 PR。她的团队同期交付约 11000 个，撤销率约 0.5%。</p><p>很多人以为她手里有一句神级提示词。可在 AI Engineer CODE 大会上，她讲得最多的是代码库、lint 和测试。演讲标题很狂：《All Code Is Slop (Except Mine)》。<br><img src="/img/posts/poteto-ai-pr/slide-960w.webp" srcset="/img/posts/poteto-ai-pr/slide-480w.webp 480w, /img/posts/poteto-ai-pr/slide-960w.webp 960w" sizes="(max-width: 768px) calc(100vw - 48px), 820px" width="1337" height="752" alt="Lauren Tan 在 AI Engineer Code Summit 的演讲幻灯片《All Code Is Slop (Except Mine)》" loading="lazy" decoding="async" data-zoom-src="/img/posts/poteto-ai-pr/original/slide.png"></p><p>她的核心观点只有一句：别跟 AI 讲道理，给它搭一道绕不过去的围栏。</p><h2 id="一个补丁，五周长成-183-个"><a href="#一个补丁，五周长成-183-个" class="headerlink" title="一个补丁，五周长成 183 个"></a>一个补丁，五周长成 183 个</h2><p>她讲过一个 Cursor 的真实踩坑故事。</p><p>9 月 9 日，一个 AI 为修界面闪烁，随手写了个“延迟一下再处理”的临时补丁，还留了注释解释这个做法。10 月 3 日，这段代码被抄进公共模块。到 10 月 17 日，仓库里已经长出 183 个这样的定时器，应用开始卡顿。</p><p>因为代码库本身就是 AI 最大的上下文。它干活前先读仓库里已有的代码，一处偷懒的写法、一行“解释为什么偷懒”的注释，都可能被下一个 AI 当成既有规范，原样抄走。</p><p>后来团队禁掉了约 99% 的代码注释，注释从 65824 条降到 1227 条；业务代码里也禁用了 useEffect 这类需要微妙判断的 API。她的说法是：最短的路径，就是最好的路径。</p><h2 id="别当-AI-和调试工具之间的“人肉代理”"><a href="#别当-AI-和调试工具之间的“人肉代理”" class="headerlink" title="别当 AI 和调试工具之间的“人肉代理”"></a>别当 AI 和调试工具之间的“人肉代理”</h2><p>在 Cursor 时，AI 改了性能却看不到运行结果。她只能自己打开调试工具、翻火焰图，再把结果贴回去。</p><p>她说，缺了验证能力，你就是瓶颈，流程根本没法并行。</p><p>解法是让 AI 自己跑应用、自己抓数据，再配一张“功能地图”：写清每个功能怎么进、快捷键是什么、对应哪个界面元素。团队还用 TLA+ 检查多设备通知流程，用 Lean 验证虚拟列表算法的部分性质。</p><p>代价是 token。她引用工程师 Cindy Sridharan 的数据：每天约 70% 的 token 花在验证上，只有两三成用于生成代码。</p><p>人审的重点，也变成看截图、录屏和可复现的验证结果。</p><h2 id="AGENTS-md-越写越厚，为什么没用"><a href="#AGENTS-md-越写越厚，为什么没用" class="headerlink" title="AGENTS.md 越写越厚，为什么没用"></a>AGENTS.md 越写越厚，为什么没用</h2><p>遇到 AI 写错代码，多数人第一反应是打开 AGENTS.md，补一句“以后不要 xxx”。</p><p>土豆姐说，用处不大。自然语言规则是软约束，AI 要自己理解、自己决定遵不遵守。规则越堆越厚，它照样犯错。</p><p>她的做法是把要求变成硬约束：lint、类型系统、编译器、自动化测试，全部设为合并条件。据她展示的记录，团队 lint 规则从 7 条涨到了 167 条。</p><p>她画过一张“信任倒金字塔”：最上面、最该投入的是代码库本身，接口设计和清晰架构；第二层是 lint、类型和测试；再往下是运行时验证；最底下才是规则文档。</p><p>落到动作上就一条：每次纠正 AI，先问这个错能不能变成一条自动检查。</p><h2 id="她花了六个月，才敢放手"><a href="#她花了六个月，才敢放手" class="headerlink" title="她花了六个月，才敢放手"></a>她花了六个月，才敢放手</h2><p>土豆姐说，自己花了大约六个月，才走到让 AI 自己合并大部分 PR 这一步。</p><p>路径很具体：先看 AI 怎么干活、当场纠正；跑顺了，把做法固化成可复用的 Skill；能一句话让它一次做对，才敢挂成自动任务。</p><p>她最警惕跳过这一步直接上自动化。编码流程一直产出垃圾时，自动化只会让你花更多钱，批量生产更多垃圾。用户每天看到的核心体验，也仍要靠人的品味把关。</p><h2 id="普通人今天就能用的几句提示词"><a href="#普通人今天就能用的几句提示词" class="headerlink" title="普通人今天就能用的几句提示词"></a>普通人今天就能用的几句提示词</h2><ul><li>动手前先复述：“用你自己的话，重述你认为我的目标是什么、要解决什么问题。”</li><li>要求实证：“Be empirical。改前复现并记录基线，改后实跑对比，把命令和输出贴给我。”</li><li>敢提大目标：快 100 倍、删掉一半代码、把修过的每个 bug 都变成属性测试。目标可以狂，验收标准必须硬。</li><li>多攒专业词：词穷时，先让它列出这个领域的术语、帮你重写需求。</li><li>别只求最小改动：创可贴式的补丁会被下一个 AI 抄走，长期项目值得修根因。</li><li>新项目先裸跑：别一上来装一堆插件、抄一长串规则。同一个错反复出现，再固化成检查。</li></ul><p>下次 AI 再犯同样的错，别急着往文档里加一行字。先找找，环境里有没有能拦住它的地方。</p><p>你被 AI 的同一个错误坑过几次？最后是怎么解决的？</p>]]>
+    </content>
+    <id>https://xiaomingclassmate.com/posts/64127/</id>
+    <link href="https://xiaomingclassmate.com/posts/64127/"/>
+    <published>2026-12-24T12:30:00.000Z</published>
+    <summary>从土豆姐 Lauren Tan 一个月约 3000 个 PR 的实践出发，拆解 AI 编程中的代码库约束、lint、测试、运行时验证和自动化边界。</summary>
+    <title>一个月 3000 个 PR：土豆姐的 AI 编程心法</title>
+    <updated>2026-12-24T12:48:58.686Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>小明同学</name>
+    </author>
+    <category term="生活随笔" scheme="https://xiaomingclassmate.com/categories/%E7%94%9F%E6%B4%BB%E9%9A%8F%E7%AC%94/"/>
+    <category term="Cloudflare" scheme="https://xiaomingclassmate.com/tags/Cloudflare/"/>
+    <category term="AI" scheme="https://xiaomingclassmate.com/tags/AI/"/>
+    <category term="小游戏" scheme="https://xiaomingclassmate.com/tags/%E5%B0%8F%E6%B8%B8%E6%88%8F/"/>
+    <category term="表情包" scheme="https://xiaomingclassmate.com/tags/%E8%A1%A8%E6%83%85%E5%8C%85/"/>
+    <category term="台灯" scheme="https://xiaomingclassmate.com/tags/%E5%8F%B0%E7%81%AF/"/>
+    <content>
+      <![CDATA[<p>大家好，我是小明同学。</p><p>最近我做了个网页小游戏，叫「小灯放映室」。</p><p>没有登录，没有新手教程，打开只有一盏小台灯和一根灯绳。往下拉，灯亮，屏幕上随机出现一张表情包。</p><p>有时候是「收到」，有时候是「摸鱼中」，运气好会碰到稀有款，最稀有的是藏在灯里的「灯泡精灵」。</p><p>我想做的不是需要研究规则的游戏，而是一个打开就能玩两分钟的小东西。灯绳可以往下拖，也可以直接点按钮。松手之后，灯绳回弹，灯泡亮起，一张表情包从灯下翻出来。</p><img src="/img/wechat/20261209-lamp-theater/01-game.webp?v=20261209" alt="拉亮小台灯，随机出现一张心情卡" width="1600" height="1500" loading="lazy" decoding="async"><h2 id="01-拉一下，会掉出什么"><a href="#01-拉一下，会掉出什么" class="headerlink" title="01 拉一下，会掉出什么"></a>01 拉一下，会掉出什么</h2><p>现在有六张常驻心情卡：收到、不想上班、摸鱼中、哈哈哈、辛苦了、晚安。</p><p>每张卡都带一句短文案。比如「收到」写的是「消息收到，快乐也收到」，「晚安」写的是「把烦恼调暗，把小灯留着」。</p><p>普通款和稀有款出现概率不同。连续拉绳会积累 Combo，数字越高，稀有和隐藏款越容易出现。最高连拉 8 次，会解锁「闪电拉绳」成就。</p><p>每天第一次开灯，还会优先出现当天限定。周一是「周一开机」，周五是「周五下班」，周末则是赖床和充电。每天只出现一次，错过了就等下周。</p><p>七天的限定名字都不一样，像给工作日排了一张小小的情绪表。</p><h2 id="02-不只是抽一张图"><a href="#02-不只是抽一张图" class="headerlink" title="02 不只是抽一张图"></a>02 不只是抽一张图</h2><p>玩久了会发现，收藏册会慢慢填满。</p><p>默认是奶油橘灯罩。集齐六张心情卡可以解锁「午夜紫」，成就解锁到 3 枚和 5 枚，还会分别拿到「薄荷光」和「樱花软糖」。每款灯罩点亮后的光色都不一样。</p><img src="/img/wechat/20261209-lamp-theater/02-collection.webp?v=20261209" alt="心情收藏册、成就徽章和灯罩皮肤" width="1600" height="650" loading="lazy" decoding="async"><p>成就一共 6 枚，有第一次开灯、遇到 3 次稀有、遇见隐藏款、收集 3 个每日限定和集齐六张心情，剩下那枚要靠连续拉绳。它们不会单独占一个页面，只安静地挂在收藏册下面。</p><p>手机端开灯有轻微震动，音效也是现合成的，不需要额外加载音频。声音和震动都可以在页面上关掉。</p><p>页面里还能生成一张竖版分享海报，收藏进度、徽章数量和最高连拉都会印在上面，适合直接发朋友圈或存进相册。</p><img src="/img/wechat/20261209-lamp-theater/03-poster.webp?v=20261209" alt="竖版分享海报" width="1080" height="1440" loading="lazy" decoding="async"><p>如果你只是想随便玩玩，不收集也能一直拉；想认真一点，就每天来开一次灯，慢慢把收藏册填满。</p><p>它不占太多时间，等电梯、排队、睡前都能拉两下。</p><h2 id="03-怎么玩"><a href="#03-怎么玩" class="headerlink" title="03 怎么玩"></a>03 怎么玩</h2><p>打开网址就能玩，手机和电脑都支持，不用下载，也不用注册。</p><p><a href="https://lamp.xiaomingclassmate.com/">https://lamp.xiaomingclassmate.com/</a></p><p>收藏进度会保存在当前浏览器里。换设备后不会自动同步，但素材和每日限定是全站一致的。</p><p>它是我用 AI 做的一个小实验，页面不复杂，主要精力都花在拉绳手感和表情包上。</p><p>你今天会拉到哪一张？</p>]]>
+    </content>
+    <id>https://xiaomingclassmate.com/posts/61209/</id>
+    <link href="https://xiaomingclassmate.com/posts/61209/"/>
+    <published>2026-12-09T04:00:00.000Z</published>
+    <summary>用一个拉绳小台灯做成的心情盲盒：稀有度、Combo、每日限定、成就徽章、灯罩皮肤和分享海报，手机电脑都能玩。</summary>
+    <title>我用 AI 做了一个拉台灯的小游戏：拉一下，换种心情</title>
+    <updated>2026-12-09T11:52:22.954Z</updated>
+  </entry>
   <entry>
     <author>
       <name>小明同学</name>
@@ -354,42 +393,6 @@
     <published>2026-01-11T14:24:24.000Z</published>
     <summary>使用 Docker 自建 Gotify 安卓消息推送服务：部署服务端、创建应用令牌、接入通知脚本与自动化任务，并在手机上配置客户端接收提醒。</summary>
     <title>自建安卓消息推送与通知服务- Gotify</title>
-    <updated>2026-11-12T13:54:04.000Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>小明同学</name>
-    </author>
-    <category term="效率工具" scheme="https://xiaomingclassmate.com/categories/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/"/>
-    <category term="LongCut" scheme="https://xiaomingclassmate.com/tags/LongCut/"/>
-    <category term="YouTube" scheme="https://xiaomingclassmate.com/tags/YouTube/"/>
-    <category term="学习工具" scheme="https://xiaomingclassmate.com/tags/%E5%AD%A6%E4%B9%A0%E5%B7%A5%E5%85%B7/"/>
-    <content>
-      <![CDATA[<p>大家好，我是小明同学。</p><p>本次给大家分享一个好用的网站<strong>longcut.ai</strong>，它旨在帮助你更好地、更快地从 YouTube 长视频中学习。</p><p>这个是我在视频号刷到的一个作者<strong>张咋啦 Zara</strong>业余开发的小工具，感觉非常有用，这里推荐给大家，希望对你有用。</p><p><strong>使用条件：</strong></p><ul><li>你得可以科学上网</li></ul><p>使用入口：<a href="https://www.longcut.ai/">https://www.longcut.ai/</a><br><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260110114513543.png" alt="LongCut YouTube 学习 - 操作截图 1"></p><h2 id="01"><a href="#01" class="headerlink" title="01"></a>01</h2><h2 id="别让“进度条”劝退你"><a href="#别让“进度条”劝退你" class="headerlink" title="别让“进度条”劝退你"></a>别让“进度条”劝退你</h2><p>LongCut 解决的第一个问题，就是 <strong>“太长不看”</strong>。</p><p>以前面对一个 90 分钟的视频，你很难判断它到底讲了什么，是不是真的有干货。你得耐着性子往下看，可能看了半小时才发现全是废话。</p><p>把链接丢给 LongCut，它就像一个不知疲倦的速记员。</p><p>几秒钟，它就能给你吐出一份<strong>结构清晰的笔记</strong>。</p><p>注意，不是那种干巴巴的流水账，而是带逻辑的摘要。它会告诉你：</p><ul><li>这个视频分了几个部分？</li><li>核心观点是什么？</li><li>作者在第 15 分钟反驳了谁的观点？</li></ul><p><strong>这就像是把一杯浑浊的水过滤了一遍，最后递到你手里的，全是纯净水。</strong></p><p><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260110115109523.png" alt="LongCut YouTube 学习 - 别让“进度条”劝退你截图 2"></p><h2 id="02"><a href="#02" class="headerlink" title="02"></a>02</h2><h2 id="把视频变成“搜索引擎”"><a href="#把视频变成“搜索引擎”" class="headerlink" title="把视频变成“搜索引擎”"></a>把视频变成“搜索引擎”</h2><p>这才是 LongCut 最像黑科技的地方。</p><p>很多时候，我们重看一个视频，只是为了找某一个具体的知识点。比如：“那个博主是在哪一分钟讲到 GPT-5 的预测的？”</p><p>以前你需要疯狂拖动进度条，凭运气盲猜。</p><p>在 LongCut 里，你直接在对话框里问它：<strong>“视频里关于 GPT-5 说了什么？”</strong></p><p>它会直接回答你，并且甩给你一个带时间戳的链接，一点就能跳转到那句话。</p><p>这不仅仅是节省时间，这是把一个线性的视频，变成了一个可以随意检索的<strong>数据库</strong>。</p><p>对于需要写论文、做调研，或者做竞品分析的人来说，这个功能简直是救命稻草。<br><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260111000718312.png" alt="LongCut YouTube 学习 - 把视频变成“搜索引擎”截图 3"></p><h2 id="03"><a href="#03" class="headerlink" title="03"></a>03</h2><h2 id="跨越语言的“信息差”"><a href="#跨越语言的“信息差”" class="headerlink" title="跨越语言的“信息差”"></a>跨越语言的“信息差”</h2><p>虽然现在翻译工具很多，但看英文长视频依然是个脑力活。</p><p>特别是那种语速飞快、充满专业术语的科技视频，盯着字幕看半小时，眼睛都花了。</p><p>LongCut 能把这些内容直接转化成你熟悉的中文逻辑。你不需要去纠结某个单词是什么意思，直接看它生成的中文总结和思维导图。</p><p><strong>它帮我们抹平了“获取信息”的门槛，让我们能和硅谷的极客、名校的教授站在同一个起跑线上。</strong><br><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260111000812505.png" alt="LongCut YouTube 学习 - 跨越语言的“信息差”截图 4"></p><h2 id="写在最后"><a href="#写在最后" class="headerlink" title="写在最后"></a>写在最后</h2><p>工具的进化，总是为了让我们更懒，也更聪明。</p><p>以前，学习意味着“苦读”，意味着要在冷板凳上坐穿。</p><p>但在 AI 时代，<strong>学习更像是一种“调用”</strong>。</p><p>LongCut 这样的工具告诉我们：你不必看完每一秒画面，不必听懂每一句英语，只要你能提出好问题，你就能获得答案。</p><p>去清理一下你的收藏夹吧。</p><p>那些曾经让你望而生畏的长视频，现在，都是你的知识养料了。</p><h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>好了，以上就是今天给大家分享的内容，我是爱分享的小明同学，如果今天的内容对你有帮助请记得收藏，顺便点点关注，咱们下期再见！谢谢大家~</p>]]>
-    </content>
-    <id>https://xiaomingclassmate.com/posts/7996/</id>
-    <link href="https://xiaomingclassmate.com/posts/7996/"/>
-    <published>2026-01-11T02:40:26.000Z</published>
-    <summary>使用 LongCut 将 YouTube 长视频整理为摘要、章节和结构化学习笔记，快速定位重点内容，适合课程复习、技术分享与外语学习场景。</summary>
-    <title>给想搞学习但没时间的你：把 YouTube 变成你的私人图书馆</title>
-    <updated>2026-11-12T13:54:04.000Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>小明同学</name>
-    </author>
-    <category term="效率工具" scheme="https://xiaomingclassmate.com/categories/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/"/>
-    <category term="VERT" scheme="https://xiaomingclassmate.com/tags/VERT/"/>
-    <category term="文件转换" scheme="https://xiaomingclassmate.com/tags/%E6%96%87%E4%BB%B6%E8%BD%AC%E6%8D%A2/"/>
-    <category term="隐私" scheme="https://xiaomingclassmate.com/tags/%E9%9A%90%E7%A7%81/"/>
-    <content>
-      <![CDATA[<p>大家好，我是小明同学。</p><p>假如你现在手头有一份涉密的合同，或者是公司的财务报表，急需从 doc 转成 docx。</p><p>你会怎么做？</p><p>绝大多数人的第一反应，是打开搜索引擎，搜“doc 转 docx”，然后点开排名第一的那个在线网站。<br><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260109000957950.png" alt="VERT 文件转换 - 操作截图 1"></p><p>上传、等待、转换、下载。看似一气呵成。</p><p><strong>但你有没有细想过：你的文件，到底传到哪去了？</strong></p><p>在服务器的后台，有没有人能看到你的合同金额？你的身份证号？你的私人照片？</p><p>这就是在线转换器最大的隐患：<strong>我们在用隐私，换取便利。</strong></p><p>更别提那些恶心的套路了：转到一半告诉你文件太大要收费、下载速度只有几KB、满屏的弹窗广告……</p><p>今天要给大家按头安利的这款工具——<strong>VERT</strong>，就是专门来终结这些痛点的。</p><p>它就像是一个沉默寡言但技术过硬的理工男，把“靠谱”两个字写在了脸上。</p><p>项目地址：<a href="https://github.com/VERT-sh/VERT">https://github.com/VERT-sh/VERT</a><br><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260106230422384.png" alt="VERT 文件转换 - 操作截图 2"></p><h2 id="01"><a href="#01" class="headerlink" title="01"></a>01</h2><h2 id="极致的安全感：拔了网线也能用"><a href="#极致的安全感：拔了网线也能用" class="headerlink" title="极致的安全感：拔了网线也能用"></a>极致的安全感：拔了网线也能用</h2><p>VERT 最大的卖点，就是 <strong>“完全本地化”</strong>。</p><p>这是什么概念？</p><p>意味着你把电脑网线拔了，WiFi 关了，它依然能跑得飞快。</p><p>所有的转换过程，都是利用你自己的电脑算力完成的。你的文件<strong>不需要上传到任何云端</strong>，更不会经过别人的服务器。</p><ul><li>公司的机密文档？放心转。</li><li>个人的私密照片？放心转。</li></ul><p>在这个数据裸奔的时代，<strong>“不上传”</strong> 这三个字，就是给用户最大的定心丸。</p><h2 id="02"><a href="#02" class="headerlink" title="02"></a>02</h2><h2 id="开源免费，是它最后的倔强"><a href="#开源免费，是它最后的倔强" class="headerlink" title="开源免费，是它最后的倔强"></a>开源免费，是它最后的倔强</h2><p>现在的软件环境，大家懂的都懂。</p><p>好用的要订阅，免费的满身广告。甚至有些工具，打着免费的旗号把人骗进来，转到第 3 页告诉你“试用结束，请充值 VIP”。</p><p>VERT 是个<strong>开源项目</strong>。</p><p>简单说，它的代码是公开的，任何人都可以去检查有没有后门。而且，它承诺<strong>永久免费</strong>。</p><p>没有 VIP 专属通道，没有“解锁高级功能”，没有水印。</p><p>它就是个纯粹的工具，干干净净，清清爽爽。这种“傻乎乎”的良心软件，现在真的不多见了。</p><h2 id="03"><a href="#03" class="headerlink" title="03"></a>03</h2><h2 id="新一代转换器，主打一个“全能”"><a href="#新一代转换器，主打一个“全能”" class="headerlink" title="新一代转换器，主打一个“全能”"></a>新一代转换器，主打一个“全能”</h2><p>别看它免费，干起活来一点不含糊。</p><p>作为“新一代”转换器，VERT 支持的格式非常全：</p><ul><li><strong>图片</strong>：JPG、PNG、WebP、HEIC（苹果用户狂喜）等互相转，压缩率还很高。</li><li><strong>文档</strong>：.docx, .doc, .md,.csv等互相转换，简单的可以搞定。</li><li><strong>音视频</strong>：简单的格式转换也能搞定。</li></ul><p>而且，因为是在本地运行，转换速度完全取决于你的电脑性能。比起在线工具那个慢吞吞的进度条，本地转换简直就是秒杀。</p><h2 id="04"><a href="#04" class="headerlink" title="04"></a>04</h2><h2 id="废话不多说，直接开始部署使用"><a href="#废话不多说，直接开始部署使用" class="headerlink" title="废话不多说，直接开始部署使用"></a>废话不多说，直接开始部署使用</h2><p>通过Docker进行部署，关于Docker的安装，这里不再进行赘述，看我之前的文章。</p><h3 id="Docker-CLI"><a href="#Docker-CLI" class="headerlink" title="Docker CLI"></a>Docker CLI</h3><p>直接linux终端执行</p><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="string">docker</span> <span class="string">run</span> <span class="string">-d</span> <span class="string">\</span></span><br><span class="line"><span class="string">--restart</span> <span class="string">unless-stopped</span> <span class="string">\</span></span><br><span class="line"><span class="string">-p</span> <span class="number">3000</span><span class="string">:80</span> <span class="string">\</span></span><br><span class="line"><span class="string">--name</span> <span class="string">&quot;vert&quot;</span> <span class="string">\</span></span><br><span class="line"><span class="string">vert-sh/vert</span></span><br></pre></td></tr></table></figure><h3 id="Docker-Compose部署"><a href="#Docker-Compose部署" class="headerlink" title="Docker Compose部署"></a>Docker Compose部署</h3><p><strong>这里我通过我的NAS主力机极空间Z4Pro进行部署</strong></p><p>1.打开Docker应用，选择Compose，点击新增项目，项目名字<code>vert</code>，将下面的内容复制进黑框内，点击创建。<br><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260106232747437.png" alt="VERT 文件转换 - Docker Compose部署截图 3"></p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">services:</span><br><span class="line">  vert:</span><br><span class="line">    container_name: vert</span><br><span class="line">    image: ghcr.nju.edu.cn/vert-sh/vert:latest</span><br><span class="line">    restart: unless-stopped</span><br><span class="line">    ports:</span><br><span class="line">      - 3000:80</span><br></pre></td></tr></table></figure><p>浏览器中输入<code>http://NAS_ip:3000</code>，然后回车<br><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260107001039904.png" alt="VERT 文件转换 - Docker Compose部署截图 4"><br>设置页面为中文<br><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260107001130858.png" alt="VERT 文件转换 - Docker Compose部署截图 5"><br><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260107001547625.png" alt="VERT 文件转换 - Docker Compose部署截图 6"><br>上传图片进行转换，支持单文件和批量转换<br><img src="https://cdn.jsdelivr.net/gh/jumplooper/images/image/20260107004452682.png" alt="VERT 文件转换 - Docker Compose部署截图 7"></p><p>我在服务器部署了vert，有兴趣的可以尝试一下，使用过程不足的地方就是文档转换不够强大<br><a href="https://vert.chunjun.de5.net/">https://vert.chunjun.de5.net/</a></p><h2 id="写在最后"><a href="#写在最后" class="headerlink" title="写在最后"></a>写在最后</h2><p>我一直觉得，电脑里应该常备一两款这样的“白月光”软件。</p><p>平时你可能想不起它，但当你急着要处理一个格式，或者要在没网的环境下工作时，它能救你的命。</p><p><strong>VERT 这种工具，是对“互联网精神”的一种回归：开放、平等、共享、安全。</strong></p><p>如果不放心把数据交给云端，那就把它装进硬盘里吧。</p><p>哪怕只是为了那份“我的文件我做主”的掌控感，它也值得一个下载。</p><p>好了，以上就是今天给大家分享的内容，我是爱分享的小明同学，如果今天的内容对你有帮助请记得收藏，顺便点点关注，咱们下期再见！谢谢大家~</p>]]>
-    </content>
-    <id>https://xiaomingclassmate.com/posts/28305/</id>
-    <link href="https://xiaomingclassmate.com/posts/28305/"/>
-    <published>2026-01-08T16:10:30.000Z</published>
-    <summary>使用开源工具 VERT 在本地完成文档、图片与音视频格式转换，避免上传敏感文件到第三方服务器，并说明安装、使用方式与常见格式限制。</summary>
-    <title>卸载掉你那堆带广告的转换器吧，有一个 VERT 就够了</title>
     <updated>2026-11-12T13:54:04.000Z</updated>
   </entry>
 </feed>

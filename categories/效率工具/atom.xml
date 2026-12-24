@@ -10,7 +10,26 @@
   <rights>All rights reserved 2026, 小明同学</rights>
   <subtitle>分类：效率工具</subtitle>
   <title>小明同学 - 效率工具</title>
-  <updated>2026-11-28T16:22:52.311Z</updated>
+  <updated>2026-12-24T12:48:58.686Z</updated>
+  <entry>
+    <author>
+      <name>小明同学</name>
+    </author>
+    <category term="效率工具" scheme="https://xiaomingclassmate.com/categories/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/"/>
+    <category term="开发效率" scheme="https://xiaomingclassmate.com/tags/%E5%BC%80%E5%8F%91%E6%95%88%E7%8E%87/"/>
+    <category term="AI编程" scheme="https://xiaomingclassmate.com/tags/AI%E7%BC%96%E7%A8%8B/"/>
+    <category term="AI" scheme="https://xiaomingclassmate.com/tags/AI/"/>
+    <category term="AI-Agent" scheme="https://xiaomingclassmate.com/tags/AI-Agent/"/>
+    <content>
+      <![CDATA[<p>2026 年 10 月，Grok Bot 工程负责人 Lauren Tan（网名 poteto，中文圈叫她“土豆姐”）借助编码 Agent 交付了约 3000 个 PR。她的团队同期交付约 11000 个，撤销率约 0.5%。</p><p>很多人以为她手里有一句神级提示词。可在 AI Engineer CODE 大会上，她讲得最多的是代码库、lint 和测试。演讲标题很狂：《All Code Is Slop (Except Mine)》。<br><img src="/img/posts/poteto-ai-pr/slide-960w.webp" srcset="/img/posts/poteto-ai-pr/slide-480w.webp 480w, /img/posts/poteto-ai-pr/slide-960w.webp 960w" sizes="(max-width: 768px) calc(100vw - 48px), 820px" width="1337" height="752" alt="Lauren Tan 在 AI Engineer Code Summit 的演讲幻灯片《All Code Is Slop (Except Mine)》" loading="lazy" decoding="async" data-zoom-src="/img/posts/poteto-ai-pr/original/slide.png"></p><p>她的核心观点只有一句：别跟 AI 讲道理，给它搭一道绕不过去的围栏。</p><h2 id="一个补丁，五周长成-183-个"><a href="#一个补丁，五周长成-183-个" class="headerlink" title="一个补丁，五周长成 183 个"></a>一个补丁，五周长成 183 个</h2><p>她讲过一个 Cursor 的真实踩坑故事。</p><p>9 月 9 日，一个 AI 为修界面闪烁，随手写了个“延迟一下再处理”的临时补丁，还留了注释解释这个做法。10 月 3 日，这段代码被抄进公共模块。到 10 月 17 日，仓库里已经长出 183 个这样的定时器，应用开始卡顿。</p><p>因为代码库本身就是 AI 最大的上下文。它干活前先读仓库里已有的代码，一处偷懒的写法、一行“解释为什么偷懒”的注释，都可能被下一个 AI 当成既有规范，原样抄走。</p><p>后来团队禁掉了约 99% 的代码注释，注释从 65824 条降到 1227 条；业务代码里也禁用了 useEffect 这类需要微妙判断的 API。她的说法是：最短的路径，就是最好的路径。</p><h2 id="别当-AI-和调试工具之间的“人肉代理”"><a href="#别当-AI-和调试工具之间的“人肉代理”" class="headerlink" title="别当 AI 和调试工具之间的“人肉代理”"></a>别当 AI 和调试工具之间的“人肉代理”</h2><p>在 Cursor 时，AI 改了性能却看不到运行结果。她只能自己打开调试工具、翻火焰图，再把结果贴回去。</p><p>她说，缺了验证能力，你就是瓶颈，流程根本没法并行。</p><p>解法是让 AI 自己跑应用、自己抓数据，再配一张“功能地图”：写清每个功能怎么进、快捷键是什么、对应哪个界面元素。团队还用 TLA+ 检查多设备通知流程，用 Lean 验证虚拟列表算法的部分性质。</p><p>代价是 token。她引用工程师 Cindy Sridharan 的数据：每天约 70% 的 token 花在验证上，只有两三成用于生成代码。</p><p>人审的重点，也变成看截图、录屏和可复现的验证结果。</p><h2 id="AGENTS-md-越写越厚，为什么没用"><a href="#AGENTS-md-越写越厚，为什么没用" class="headerlink" title="AGENTS.md 越写越厚，为什么没用"></a>AGENTS.md 越写越厚，为什么没用</h2><p>遇到 AI 写错代码，多数人第一反应是打开 AGENTS.md，补一句“以后不要 xxx”。</p><p>土豆姐说，用处不大。自然语言规则是软约束，AI 要自己理解、自己决定遵不遵守。规则越堆越厚，它照样犯错。</p><p>她的做法是把要求变成硬约束：lint、类型系统、编译器、自动化测试，全部设为合并条件。据她展示的记录，团队 lint 规则从 7 条涨到了 167 条。</p><p>她画过一张“信任倒金字塔”：最上面、最该投入的是代码库本身，接口设计和清晰架构；第二层是 lint、类型和测试；再往下是运行时验证；最底下才是规则文档。</p><p>落到动作上就一条：每次纠正 AI，先问这个错能不能变成一条自动检查。</p><h2 id="她花了六个月，才敢放手"><a href="#她花了六个月，才敢放手" class="headerlink" title="她花了六个月，才敢放手"></a>她花了六个月，才敢放手</h2><p>土豆姐说，自己花了大约六个月，才走到让 AI 自己合并大部分 PR 这一步。</p><p>路径很具体：先看 AI 怎么干活、当场纠正；跑顺了，把做法固化成可复用的 Skill；能一句话让它一次做对，才敢挂成自动任务。</p><p>她最警惕跳过这一步直接上自动化。编码流程一直产出垃圾时，自动化只会让你花更多钱，批量生产更多垃圾。用户每天看到的核心体验，也仍要靠人的品味把关。</p><h2 id="普通人今天就能用的几句提示词"><a href="#普通人今天就能用的几句提示词" class="headerlink" title="普通人今天就能用的几句提示词"></a>普通人今天就能用的几句提示词</h2><ul><li>动手前先复述：“用你自己的话，重述你认为我的目标是什么、要解决什么问题。”</li><li>要求实证：“Be empirical。改前复现并记录基线，改后实跑对比，把命令和输出贴给我。”</li><li>敢提大目标：快 100 倍、删掉一半代码、把修过的每个 bug 都变成属性测试。目标可以狂，验收标准必须硬。</li><li>多攒专业词：词穷时，先让它列出这个领域的术语、帮你重写需求。</li><li>别只求最小改动：创可贴式的补丁会被下一个 AI 抄走，长期项目值得修根因。</li><li>新项目先裸跑：别一上来装一堆插件、抄一长串规则。同一个错反复出现，再固化成检查。</li></ul><p>下次 AI 再犯同样的错，别急着往文档里加一行字。先找找，环境里有没有能拦住它的地方。</p><p>你被 AI 的同一个错误坑过几次？最后是怎么解决的？</p>]]>
+    </content>
+    <id>https://xiaomingclassmate.com/posts/64127/</id>
+    <link href="https://xiaomingclassmate.com/posts/64127/"/>
+    <published>2026-12-24T12:30:00.000Z</published>
+    <summary>从土豆姐 Lauren Tan 一个月约 3000 个 PR 的实践出发，拆解 AI 编程中的代码库约束、lint、测试、运行时验证和自动化边界。</summary>
+    <title>一个月 3000 个 PR：土豆姐的 AI 编程心法</title>
+    <updated>2026-12-24T12:48:58.686Z</updated>
+  </entry>
   <entry>
     <author>
       <name>小明同学</name>
